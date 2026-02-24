@@ -1,16 +1,74 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [project]
-name = "example-app"
+name = "adversarial-attacks"
 version = "0.1.0"
-description = "Add your description here"
+description = "federated_learning"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.12, <3.13"
 dependencies = [
-    "iprogress>=0.4",
-    "ipykernel>=7.0.1",
-    "ipywidgets>=8.1.7",
-    "matplotlib>=3.10.7",
-    "pandas>=2.3.3",
-    "torch>=2.9.0",
-    "torchvision>=0.24.0",
-    "tqdm>=4.67.1",
+    "flwr[simulation]>=1.25.0",
+    "flwr-datasets>=0.6.0",
+    "numpy>=2.4.2",
+    "torch>=2.10.0",
+    "torchvision>=0.25.0",
+    "pydantic>=2.12.5",
+    "protobuf>=6.33.5",
+    "mlflow>=2.12,<4",
+    "pydantic-settings>=2.13.0",
+    "ipykernel",
 ]
+
+[tool.flwr.federations.local-simulation]
+options.num-supernodes = 10
+options.backend.client-resources.num-cpus = 1
+options.backend.client-resources.num-gpus = 0.1
+
+
+[tool.hatch.build.targets.wheel]
+packages = ["."]
+
+[tool.flwr.app]
+publisher = "flwrlabs"
+
+[tool.flwr.app.components]
+serverapp = "src.server_app:app"
+clientapp = "src.client_app:app"
+
+[tool.flwr.app.config]
+num-partitions = 10
+num-server-rounds = 60
+fraction-evaluate = 1
+local-epochs = 3
+learning-rate = 0.1
+batch-size = 64
+partitioner-name = "GroupDropPartitioner"
+dirichlet-alpha = 0.3
+public-enabled = false
+public-size = 200
+model = "resnet18"
+mlflow-experiment = "federated_learning"
+run-name = "group_drop_20_pct"
+
+
+
+[tool.uv]
+allow-insecure-host = ["https://nexus.services.mts.ru/repository/pypi-new/simple",
+                       "https://artifactory.mts.ru/artifactory/api/pypi/pip-bigdata/simple",
+                       "https://gitlab.services.mts.ru/api/v4/projects/201306/packages/pypi/simple"]
+
+[[tool.uv.index]]
+name="nexus"
+url = "https://nexus.services.mts.ru/repository/pypi-new/simple"
+default=true
+
+[[tool.uv.index]]
+name="artifactory"
+url="https://artifactory.mts.ru/artifactory/api/pypi/pip-bigdata/simple"
+
+[[tool.uv.index]]
+name="gitlab"
+url="https://gitlab.services.mts.ru/api/v4/projects/201306/packages/pypi/simple"
+
